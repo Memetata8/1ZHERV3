@@ -201,10 +201,34 @@ public class Gun : MonoBehaviour
          * Implement both single shot and shotgun (swap by pressing <SPACE> by default)
          */
         
-        SpawnBullet(
-            new Vector3{ x = 0.0f, y = 0.0f, z = 0.0f }, 
-            Quaternion.Euler(0.0f, 0.0f, 0.0f)
-        );
+        if (!shotgun)
+        {
+            SpawnBullet(director.position,director.rotation);
+            return;
+        }
+        
+        float halfSpread = shotgunSpread * 0.5f;
+
+        for (int i = 0; i < shotgunBullets; i++)
+        {
+
+            float bulletSpread = 0;
+            if (shotgunBullets > 1)
+            {
+                bulletSpread = (float)i / (shotgunBullets - 1);
+            }
+            float angle = Mathf.Lerp(-halfSpread, halfSpread, bulletSpread);
+
+            
+            Quaternion bulletRotation = director.rotation * Quaternion.Euler(0f, 0f, angle);
+
+            
+            Vector3 bulletPosition = director.position + bulletRotation * Vector3.up * spawnOffset;
+
+            
+            SpawnBullet(bulletPosition, bulletRotation);
+        }
+
     }
 
     /// <summary>
